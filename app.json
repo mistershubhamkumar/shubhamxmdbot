@@ -26,9 +26,19 @@
       "value": "."
     },
     "SESSION_ID": {
-      "description": "session id",
-      "required": true,
+      "description": "optional session id(s) separated by ;_;; leave empty to pair with a phone number and pair code instead",
+      "required": false,
       "value": ""
+    },
+    "PAIR_NUMBER": {
+      "description": "WhatsApp number with country code (digits only, e.g. 919876543210) used for pair-code login when the console is not interactive",
+      "required": false,
+      "value": ""
+    },
+    "PAIR_NEW": {
+      "description": "set to true once to unlink the saved session and pair again with a new pair code",
+      "required": false,
+      "value": "false"
     },
     "STICKER_PACKNAME": {
       "description": "sticker pack info",

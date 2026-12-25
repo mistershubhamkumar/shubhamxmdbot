@@ -24,7 +24,8 @@
   ],
   "main": "index.js",
   "scripts": {
-    "start": "pm2 start . --attach --name shubham-x-md",
+    "start": "node index.js",
+    "start:pm2": "pm2 start . --attach --name shubham-x-md",
     "docker": "pm2-runtime start . --name shubham-x-md",
     "stop": "pm2 stop shubham-x-md",
     "postinstall": "node -e \"try { require('sharp') } catch (e) { process.exit(1); }\" || yarn add --ignore-engines sharp@0.34.5"

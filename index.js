@@ -1,6 +1,10 @@
+const { installGitFallback } = require('./lib/git-fallback')
+installGitFallback()
+
 const { Client, logger } = require('./lib/client')
 const { DATABASE, VERSION } = require('./config')
 const { stopInstance } = require('./lib/pm2')
+const { pairSessions } = require('./lib/pairing')
 
 const start = async () => {
   logger.info(`SHUBHAM X MD ${VERSION}`)
@@ -14,6 +18,12 @@ const start = async () => {
       url: process.env.DATABASE_URL,
     })
     return stopInstance()
+  }
+
+  try {
+    await pairSessions(logger)
+  } catch (error) {
+    logger.error({ msg: 'Pair code login failed', error: error.message })
   }
 
   const bot = new Client()

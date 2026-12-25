@@ -14,6 +14,46 @@ sending and receiving messages programmatically.
 - **Localized** – responses in 12 languages.
 - **Easy Deployment** – Docker, Heroku, or any VPS/PC.
 
+## 📲 Pair Code Login (no session website)
+
+No session website is needed. When the bot starts without a saved session it
+asks for your WhatsApp number in the console and prints a pair code. Once the
+code is entered in WhatsApp, the session is saved and every later restart logs
+in automatically.
+
+1. Install dependencies once (`yarn install` or `npm install`), then start the
+   bot with `npm start`, `node index.js`, or your hosting panel's start button.
+2. Type your WhatsApp number with country code (digits only) when asked, e.g.
+   `919876543210`, and press Enter.
+3. Open WhatsApp on the phone → **Linked devices** → **Link a device** →
+   **Link with phone number**.
+4. Enter the pair code shown in the console (for example `ABCD-1234`).
+5. The bot finishes logging in and starts working. Credentials are stored in
+   `database.db` (or `DATABASE_URL` when it is set).
+
+**Non-interactive hosts** (Docker, Heroku, or a panel whose console does not
+forward typed input) can pass the number as an environment variable instead:
+
+```env
+PAIR_NUMBER=919876543210
+```
+
+- Multiple sessions: separate numbers with `;_;` in the same order as
+  `SESSION_ID`, e.g. `919876543210;_;919876543211`.
+- Re-pair / link a new number: set `PAIR_NEW=true` (or `FORCE_LOGOUT=true`),
+  restart, then set it back to `false`. Deleting `database.db` also clears the
+  saved sessions.
+- Leaving the number blank and pressing Enter skips pair-code login and falls
+  back to the old `SESSION_ID` / QR behavior.
+- Run `npm start` (`node index.js`) instead of a PM2 wrapper so typed console
+  input reaches the bot. With PM2/Docker, use `PAIR_NUMBER`.
+- `SESSION_ID` is optional now; if a saved pair-code session exists it takes
+  precedence over the remote session URL.
+- Zip uploads / panels without a `.git` folder are supported: auto-update
+  checks are skipped automatically when no usable git checkout is present.
+
+---
+
 ## Supported Languages
 
 Set your preferred language with `BOT_LANG` in `config.env`.
@@ -258,7 +298,9 @@ Heroku as a container app.
 5. **Configure `config.env`:**
 
    ```sh
-   SESSION_ID=your_session_id_here
+   SESSION_ID=
+   # Optional: skip the console prompt (panel/Docker) and pair with this number
+   # PAIR_NUMBER=919876543210
    PREFIX=.
    STICKER_PACKNAME=SHUBHAM X MD,SHUBHAM X MD
    ALWAYS_ONLINE=false
@@ -287,12 +329,18 @@ Heroku as a container app.
    # API_WEBHOOK_URL=https://your-app.com/hook
    ```
 
-6. **Run with PM2:**
+6. **Run:**
 
    ```sh
+   npm start                       # foreground, console input works (pair code)
+   # or, after pairing with PAIR_NUMBER:
    pm2 start . --name SHUBHAM-X-MD --attach --time   # start
    pm2 stop SHUBHAM-X-MD                              # stop
    ```
+
+   On first start enter your WhatsApp number at the `WhatsApp number:`
+   prompt, then enter the printed pair code in WhatsApp (Linked devices →
+   Link with phone number). See [Pair Code Login](#-pair-code-login-no-session-website).
 
 ---
 
